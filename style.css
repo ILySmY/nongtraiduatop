@@ -1,19 +1,29 @@
+/* =======================================================================
+   FARM EMPIRE PRO 2026 - FULL OPTIMIZED STYLE
+   ======================================================================= */
+
 :root {
     --p-green: #2e7d32;
     --s-green: #4caf50;
     --dirt: #5d4037;
     --gold: #ffc107;
     --sky: #81d4fa;
+    --white: #ffffff;
     --glass: rgba(255, 255, 255, 0.9);
 }
 
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* 1. CẤU HÌNH CHUNG */
+* { 
+    box-sizing: border-box; 
+    -webkit-tap-highlight-color: transparent; 
+    margin: 0; 
+    padding: 0;
+}
 
 body { 
-    margin: 0; 
-    font-family: 'Segoe UI', Tahoma, sans-serif; 
+    font-family: 'Quicksand', 'Segoe UI', sans-serif; 
     background: var(--sky);
-    overflow: hidden; /* Giữ màn hình không bị trượt lung tung */
+    overflow: hidden; /* Ngăn trình duyệt cuộn trang ngoài ý muốn */
 }
 
 #app {
@@ -24,9 +34,10 @@ body {
     position: relative;
     display: flex;
     flex-direction: column;
+    box-shadow: 0 0 20px rgba(0,0,0,0.2);
 }
 
-/* HEADER STYLE - TỐI ƯU CHO MOBILE */
+/* 2. HEADER NHỎ GỌN */
 .game-header {
     background: var(--p-green);
     color: white;
@@ -34,7 +45,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
     z-index: 10;
 }
 
@@ -46,31 +57,49 @@ body {
     font-weight: bold;
     color: var(--gold);
     font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
 }
 
-/* QUEST BANNER */
+/* 3. NHIỆM VỤ (QUEST) */
 .quest-banner {
     background: #fff9c4;
     padding: 8px 12px;
-    border-bottom: 3px solid var(--gold);
+    border-bottom: 2px solid var(--gold);
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     font-size: 12px;
+    color: #5d4037;
 }
 
-/* VIEWPORT & GRID */
+/* 4. KHU VỰC CHƠI GAME (VIEWPORT) */
 #game-viewport {
     flex: 1;
     overflow-y: auto;
     padding: 10px;
-    padding-bottom: 100px; /* Tránh bị che bởi Bottom Nav */
+    padding-bottom: 90px; /* Chừa chỗ cho menu dưới */
 }
 
+/* Nhãn đề mục */
+.section-label {
+    font-size: 11px;
+    background: var(--p-green);
+    color: white;
+    padding: 3px 10px;
+    border-radius: 10px;
+    margin: 15px 0 8px 0;
+    display: inline-block;
+    text-transform: uppercase;
+    font-weight: bold;
+}
+
+/* Ô đất nông trại */
 .grid-container {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    gap: 10px;
     margin-bottom: 20px;
 }
 
@@ -78,52 +107,84 @@ body {
     aspect-ratio: 1/1;
     background: var(--dirt);
     border: 3px solid #3e2723;
-    border-radius: 12px;
+    border-radius: 15px;
     box-shadow: 0 4px 0 #2d1b18;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    position: relative;
+    transition: transform 0.1s;
 }
 
-/* MODAL SYSTEM - SỬA LỖI BỊ TO QUÁ KHỔ */
+.plot-unit:active { transform: scale(0.95); }
+
+/* Khu công nghiệp & Vật nuôi dạng lưới */
+.industrial-zone, .animal-zone {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.unit-card {
+    background: white;
+    border-radius: 15px;
+    border: 2px solid #ddd;
+    padding: 10px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+/* 5. HỆ THỐNG MENU (MODAL) TRƯỢT TỪ DƯỚI LÊN */
 #modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.85);
+    background: rgba(0,0,0,0.8);
     display: flex;
-    align-items: center; /* Căn giữa màn hình */
+    align-items: flex-end; /* Đẩy menu xuống đáy */
     justify-content: center;
-    z-index: 999;
-    padding: 15px;
+    z-index: 1000;
 }
 
 .modal-sheet {
     background: white;
     width: 100%;
-    max-width: 450px; /* Không bao giờ vượt quá chiều ngang điện thoại */
-    max-height: 85vh; /* Không tràn chiều cao */
-    border-radius: 20px;
-    padding: 15px;
-    overflow-y: auto; /* Cho phép vuốt lên xuống bên trong bảng */
+    max-width: 500px;
+    max-height: 80vh;
+    border-radius: 25px 25px 0 0;
+    padding: 20px;
+    overflow-y: auto;
     position: relative;
+    animation: slideUp 0.3s ease-out;
 }
 
-/* ITEM TRONG SHOP - HIỂN THỊ THEO CHIỀU DỌC ĐỂ DỄ BẤM */
-.shop-item {
-    display: flex;
-    align-items: center;
-    padding: 12px;
-    border-bottom: 1px solid #eee;
-    gap: 12px;
+@keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
 }
-
-.shop-item span { font-size: 30px !important; }
-.shop-item b { font-size: 14px; display: block; }
-.shop-item small { color: #666; font-size: 11px; }
 
 .modal-hide { display: none !important; }
 
-/* NAVIGATION - CHIA ĐỀU 6 NÚT */
+/* Item trong Shop - Dạng danh sách dọc */
+.shop-item {
+    display: flex;
+    align-items: center;
+    background: #f9f9f9;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 15px;
+    border: 1px solid #eee;
+    gap: 12px;
+}
+
+.shop-item span { font-size: 35px !important; }
+.shop-item b { font-size: 14px; color: #333; }
+.shop-item small { color: #777; font-size: 11px; }
+
+/* 6. THANH ĐIỀU HƯỚNG DƯỚI (BOTTOM NAV) */
 .bottom-nav {
     position: absolute;
     bottom: 0;
@@ -131,31 +192,60 @@ body {
     right: 0;
     background: white;
     display: grid;
-    grid-template-columns: repeat(6, 1fr); /* 6 cột bằng nhau */
+    grid-template-columns: repeat(6, 1fr);
     border-top: 3px solid var(--p-green);
-    padding: 5px;
+    padding: 8px 2px;
+    z-index: 100;
 }
 
 .nav-item {
     border: none;
     background: none;
-    padding: 5px 0;
-    text-align: center;
-    color: #666;
-    font-size: 9px; /* Chữ nhỏ để không bị tràn dòng */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    color: #888;
 }
 
-.nav-item .icon { font-size: 20px; display: block; margin-bottom: 2px; }
-.nav-item.active { color: var(--p-green); font-weight: bold; }
+.nav-item .icon { font-size: 20px; margin-bottom: 3px; }
+.nav-item small { font-size: 9px; font-weight: bold; }
+.nav-item.active { color: var(--p-green); }
 
-/* NÚT BẤM HÀNH ĐỘNG */
+/* 7. NÚT BẤM & HIỆU ỨNG */
 .btn-action {
-    background: var(--s-green);
+    background: var(--p-green);
     color: white;
     border: none;
-    padding: 6px 12px;
-    border-radius: 8px;
+    padding: 8px 15px;
+    border-radius: 12px;
     font-weight: bold;
     font-size: 11px;
     cursor: pointer;
+    box-shadow: 0 3px 0 #1b5e20;
 }
+
+.btn-action:active {
+    transform: translateY(2px);
+    box-shadow: none;
+}
+
+/* Thanh tiến trình nhỏ */
+.lv-progress {
+    width: 100%;
+    height: 6px;
+    background: #eee;
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 5px 0;
+}
+
+#lv-fill {
+    height: 100%;
+    background: var(--gold);
+    transition: 0.3s;
+}
+
+/* Thanh cuộn mỏng cho Menu */
+.modal-sheet::-webkit-scrollbar { width: 4px; }
+.modal-sheet::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
