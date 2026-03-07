@@ -3,280 +3,87 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>TRÙM NÔNG TRẠI V12</title>
-    <style>
-        :root { --primary: #2e7d32; --gold: #ffd700; --dirt: #5d4037; --bg: #c8e6c9; }
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', sans-serif; }
-        body { margin: 0; background: #81d4fa; overflow: hidden; }
-
-        /* --- AUTH SCREEN --- */
-        #login-screen {
-            position: fixed; inset: 0; background: linear-gradient(135deg, #1b5e20, #000);
-            z-index: 10000; display: flex; align-items: center; justify-content: center; color: white;
-        }
-        .login-card { width: 320px; padding: 30px; background: rgba(255,255,255,0.1); border-radius: 30px; backdrop-filter: blur(10px); text-align: center; border: 1px solid rgba(255,255,255,0.2); }
-        .input-box { width: 100%; padding: 12px; margin: 10px 0; border-radius: 12px; border: none; font-size: 16px; }
-        .btn-start { width: 100%; padding: 15px; background: var(--gold); border: none; border-radius: 12px; font-weight: bold; cursor: pointer; }
-
-        /* --- MAIN UI --- */
-        #game-app { max-width: 500px; margin: 0 auto; height: 100vh; background: var(--bg); position: relative; display: flex; flex-direction: column; }
-        .header { background: var(--primary); color: white; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; }
-        .money-display { color: var(--gold); font-weight: bold; font-size: 18px; }
-
-        .mission-bar { background: #fff3e0; padding: 8px; font-size: 12px; border-bottom: 2px solid #ffb74d; text-align: center; }
-
-        #viewport { flex: 1; padding: 15px; overflow-y: auto; }
-        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
-        .plot {
-            aspect-ratio: 1/1; background: var(--dirt); border: 4px solid #3e2723; border-radius: 15px;
-            position: relative; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
-            box-shadow: 0 4px 0 #2d1b18;
-        }
-        .plot.ready { animation: bounce 0.5s infinite alternate; }
-        @keyframes bounce { from { transform: scale(1); } to { transform: scale(1.05); } }
-
-        /* --- VẬT NUÔI --- */
-        .stable { background: #a1887f; border-radius: 15px; padding: 10px; margin-top: 10px; display: flex; gap: 10px; overflow-x: auto; }
-        .animal-box { min-width: 80px; height: 80px; background: #fff; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid #795548; position: relative; }
-
-        /* --- NAVIGATION --- */
-        .navbar { display: flex; background: white; border-top: 3px solid var(--primary); padding: 5px; }
-        .nav-item { flex: 1; border: none; background: none; font-size: 11px; font-weight: bold; color: #444; padding: 8px 0; }
-        .nav-item span { display: block; font-size: 20px; margin-bottom: 3px; }
-        .nav-item.active { color: var(--primary); background: #e8f5e9; border-radius: 10px; }
-
-        /* --- MODALS --- */
-        .overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.8); z-index: 5000; display: none; align-items: center; justify-content: center; }
-        .panel { background: white; width: 90%; max-height: 80%; border-radius: 20px; padding: 20px; overflow-y: auto; }
-        .list-item { display: flex; align-items: center; padding: 12px; border-bottom: 1px solid #eee; gap: 10px; }
-        .btn-action { background: var(--primary); color: white; border: none; padding: 8px 12px; border-radius: 8px; font-size: 12px; }
-        
-        /* --- TÚI ĐỒ ĐẸP --- */
-        .bag-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .bag-slot { background: #f5f5f5; padding: 10px; border-radius: 12px; text-align: center; border: 1px solid #ddd; }
-    </style>
+    <title>FARM EMPIRE PRO 2026 - INDUSTRIAL EDITION</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <div id="app">
+        <header class="game-header">
+            <div class="user-profile">
+                <div class="avatar">👨‍🌾</div>
+                <div class="info">
+                    <span id="player-name">Nông dân Pro</span>
+                    <div class="lv-bar-container">
+                        <small>Cấp <b id="user-lv">1</b></small>
+                        <div class="lv-progress"><div id="lv-fill"></div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="currency-container">
+                <div class="coin-box">💰 <span id="user-money">1000</span></div>
+            </div>
+        </header>
 
-<div id="login-screen">
-    <div class="login-card">
-        <h2>🚜 FARM SUPREME</h2>
-        <input type="text" id="acc" class="input-box" placeholder="Tên tài khoản...">
-        <input type="password" id="pass" class="input-box" placeholder="Mật khẩu...">
-        <button class="btn-start" onclick="initGame()">VÀO GAME</button>
+        <div class="quest-banner">
+            <span class="quest-icon">🎯</span>
+            <div class="quest-text">
+                <b id="quest-title">Nhiệm vụ:</b> <span id="quest-desc">Đang cập nhật...</span>
+                <i id="quest-progress">(0/3)</i>
+            </div>
+        </div>
+
+        <main id="game-viewport">
+            <section class="game-section">
+                <h2 class="section-label">🌾 CÁNH ĐỒNG SẢN XUẤT</h2>
+                <div class="grid-container" id="farm-grid">
+                    </div>
+            </section>
+
+            <section class="game-section">
+                <h2 class="section-label">🏭 KHU CÔNG NGHIỆP (MÁY CHẾ BIẾN)</h2>
+                <div class="industrial-zone" id="machine-list">
+                    </div>
+            </section>
+
+            <section class="game-section">
+                <h2 class="section-label">🐄 KHU CHĂN NUÔI GIA SÚC</h2>
+                <div class="animal-zone" id="animal-list">
+                    </div>
+            </section>
+        </main>
+
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="switchTab('home')">
+                <span class="icon">🏡</span><small>Trang trại</small>
+            </button>
+            <button class="nav-item" onclick="openMenu('shop')">
+                <span class="icon">🛒</span><small>Cửa hàng</small>
+            </button>
+            <button class="nav-item" onclick="openMenu('build')">
+                <span class="icon">⚒️</span><small>Xây dựng</small>
+            </button>
+            <button class="nav-item" onclick="openMenu('bag')">
+                <span class="icon">🎒</span><small>Túi đồ</small>
+            </button>
+            <button class="nav-item" onclick="saveGameData()">
+                <span class="icon">💾</span><small>Lưu game</small>
+            </button>
+        </nav>
+
+        <div id="modal-overlay" class="modal-hide">
+            <div class="modal-sheet">
+                <div class="modal-header">
+                    <h3 id="modal-title">Danh mục</h3>
+                    <button class="close-btn" onclick="closeMenu()">×</button>
+                </div>
+                <div id="modal-content"></div>
+            </div>
+        </div>
     </div>
-</div>
 
-<div id="game-app">
-    <div class="header">
-        <div>👨‍🌾 <span id="lbl-name">...</span> <br> <small>Cấp: <b id="lbl-lv">1</b></small></div>
-        <div class="money-display">💰 <span id="lbl-money">500</span></div>
-    </div>
-
-    <div class="mission-bar">
-        🎯 <b>Nhiệm vụ:</b> <span id="lbl-task">Trồng 3 cây Ngô</span> (<span id="task-proc">0</span>/3)
-    </div>
-
-    <div id="viewport">
-        <h4 style="margin:0 0 10px">🏡 Khu vườn của bạn</h4>
-        <div class="grid" id="farm-grid"></div>
-
-        <h4 style="margin:10px 0">🐄 Chuồng gia súc</h4>
-        <div class="stable" id="animal-stable"></div>
-    </div>
-
-    <div class="navbar">
-        <button class="nav-item active" onclick="nav('home')"><span>🏡</span>Vườn</button>
-        <button class="nav-item" onclick="openPanel('shop')"><span>🛒</span>Cửa hàng</button>
-        <button class="nav-item" onclick="openPanel('build')"><span>⚒️</span>Xây dựng</button>
-        <button class="nav-item" onclick="openPanel('bag')"><span>🎒</span>Túi đồ</button>
-        <button class="nav-item" onclick="openPanel('rob')"><span>🧤</span>Đi trộm</button>
-    </div>
-
-    <div class="overlay" id="modal-layer" onclick="if(event.target==this) closePanel()">
-        <div class="panel" id="panel-body"></div>
-    </div>
-</div>
-
-<script>
-    // --- DATABASE ---
-    const CROPS = {
-        corn: { name: 'Ngô', icon: '🌽', cost: 20, time: 5, reward: 60, xp: 20, lv: 1 },
-        tomato: { name: 'Cà chua', icon: '🍅', cost: 50, time: 15, reward: 180, xp: 60, lv: 2 }
-    };
-
-    const ANIMALS = {
-        chicken: { name: 'Gà', icon: '🐔', cost: 500, time: 30, product: '🥚', reward: 100, xp: 50 },
-        cow: { name: 'Bò', icon: '🐄', cost: 2000, time: 60, product: '🥛', reward: 500, xp: 150 }
-    };
-
-    let user = {
-        money: 500, lv: 1, xp: 0, plots: 6,
-        inv: { corn: 0, tomato: 0, egg: 0, milk: 0 },
-        task: { target: 3, current: 0, reward: 200 },
-        activeSeed: 'corn'
-    };
-
-    let farm = Array(9).fill(null).map(() => ({ status: 'empty', type: null, timer: 0 }));
-    let animals = []; // Chứa danh sách con vật đang nuôi
-
-    function initGame() {
-        const a = document.getElementById('acc').value;
-        if(!a) return alert("Nhập tên!");
-        document.getElementById('lbl-name').innerText = a;
-        document.getElementById('login-screen').style.display = 'none';
-        renderPlots();
-        renderAnimals();
-        setInterval(tick, 1000);
-        updateUI();
-    }
-
-    // --- LOGIC VƯỜN ---
-    function renderPlots() {
-        const grid = document.getElementById('farm-grid');
-        grid.innerHTML = '';
-        farm.forEach((p, i) => {
-            const div = document.createElement('div');
-            div.className = `plot ${i >= user.plots ? 'locked' : ''}`;
-            div.onclick = () => handlePlot(i);
-            grid.appendChild(div);
-            drawPlot(div, p, i);
-        });
-    }
-
-    function drawPlot(el, p, i) {
-        if(i >= user.plots) { el.innerHTML = '🔒'; return; }
-        if(p.status === 'empty') el.innerHTML = '🕳️';
-        else if(p.status === 'growing') {
-            const prog = ((CROPS[p.type].time - p.timer) / CROPS[p.type].time) * 100;
-            el.innerHTML = `🌱<div style="width:70%;height:4px;background:#eee;margin-top:5px"><div style="width:${prog}%;height:100%;background:var(--gold)"></div></div>`;
-        } else if(p.status === 'ready') {
-            el.innerHTML = `<span style="font-size:30px">${CROPS[p.type].icon}</span><br><small>THU!</small>`;
-            el.classList.add('ready');
-        }
-    }
-
-    function handlePlot(i) {
-        if(i >= user.plots) return alert("Lên cấp để mở đất!");
-        let p = farm[i];
-        if(p.status === 'empty') {
-            const seed = CROPS[user.activeSeed];
-            if(user.lv < seed.lv) return alert("Chưa đủ cấp độ!");
-            if(user.money < seed.cost) return alert("Hết tiền!");
-            user.money -= seed.cost;
-            p.status = 'growing'; p.type = user.activeSeed; p.timer = seed.time;
-            // Tiến trình nhiệm vụ
-            if(user.activeSeed === 'corn') { user.task.current++; checkTask(); }
-        } else if(p.status === 'ready') {
-            const c = CROPS[p.type];
-            user.money += c.reward; user.xp += c.xp; user.inv[p.type]++;
-            p.status = 'empty'; checkLv();
-        }
-        updateUI(); renderPlots();
-    }
-
-    // --- LOGIC VẬT NUÔI ---
-    function renderAnimals() {
-        const stable = document.getElementById('animal-stable');
-        stable.innerHTML = animals.length === 0 ? '<small style="color:#fff">Chưa có vật nuôi</small>' : '';
-        animals.forEach((a, i) => {
-            const div = document.createElement('div');
-            div.className = 'animal-box';
-            div.onclick = () => harvestAnimal(i);
-            const prog = ((a.fullTime - a.timer) / a.fullTime) * 100;
-            div.innerHTML = `<span>${a.icon}</span>` + 
-                (a.timer > 0 ? `<div style="width:80%;height:4px;background:#eee"><div style="width:${prog}%;height:100%;background:var(--gold)"></div></div>` : `<b>${a.product}</b>`);
-            stable.appendChild(div);
-        });
-    }
-
-    function harvestAnimal(i) {
-        let a = animals[i];
-        if(a.timer <= 0) {
-            user.money += a.reward; user.xp += a.xp;
-            if(a.name === 'Gà') user.inv.egg++; else user.inv.milk++;
-            a.timer = a.fullTime; // Reset thời gian tạo sản phẩm mới
-            alert(`Đã thu hoạch ${a.product}!`);
-            updateUI(); renderAnimals();
-        }
-    }
-
-    // --- MODAL & MENU ---
-    function openPanel(type) {
-        const layer = document.getElementById('modal-layer');
-        const body = document.getElementById('panel-body');
-        layer.style.display = 'flex';
-
-        if(type === 'shop') {
-            body.innerHTML = '<h3>🛒 Hạt giống</h3>' + Object.keys(CROPS).map(k => `
-                <div class="list-item" style="opacity:${user.lv>=CROPS[k].lv?1:0.5}">
-                    <span style="font-size:30px">${CROPS[k].icon}</span>
-                    <div style="flex:1"><b>${CROPS[k].name}</b><br><small>Giá: ${CROPS[k].cost}$ | Cấp: ${CROPS[k].lv}</small></div>
-                    <button class="btn-action" onclick="user.activeSeed='${k}';closePanel()">CHỌN</button>
-                </div>`).join('');
-        } else if(type === 'build') {
-            body.innerHTML = '<h3>⚒️ Xây dựng & Vật nuôi</h3>' + Object.keys(ANIMALS).map(k => `
-                <div class="list-item">
-                    <span style="font-size:30px">${ANIMALS[k].icon}</span>
-                    <div style="flex:1"><b>Mua ${ANIMALS[k].name}</b><br><small>Giá: ${ANIMALS[k].cost}$</small></div>
-                    <button class="btn-action" onclick="buyAnimal('${k}')">MUA</button>
-                </div>`).join('');
-        } else if(type === 'bag') {
-            body.innerHTML = '<h3>🎒 Túi đồ của bạn</h3><div class="bag-grid">' + 
-                Object.keys(user.inv).map(k => `
-                    <div class="bag-slot">
-                        <span style="font-size:30px">${k==='corn'?'🌽':k==='tomato'?'🍅':k==='egg'?'🥚':'🥛'}</span><br>
-                        <b>x${user.inv[k]}</b>
-                    </div>`).join('') + '</div>';
-        } else if(type === 'rob') {
-            body.innerHTML = '<h3>🧤 Đi trộm hàng xóm</h3><p>Đang lẻn vào vườn của <i>Hacker_Pro</i>...</p><button class="btn-action" onclick="alert(\'Trộm thành công 100$!\');user.money+=100;updateUI();closePanel()">BẮT ĐẦU TRỘM</button>';
-        }
-    }
-
-    function buyAnimal(k) {
-        const a = ANIMALS[k];
-        if(user.money < a.cost) return alert("Không đủ tiền!");
-        user.money -= a.cost;
-        animals.push({ ...a, timer: a.time, fullTime: a.time });
-        alert(`Đã mua ${a.name}! Nó sẽ tạo ra ${a.product} định kỳ.`);
-        updateUI(); renderAnimals(); closePanel();
-    }
-
-    // --- ENGINE ---
-    function tick() {
-        farm.forEach(p => { if(p.status === 'growing') p.timer--; if(p.timer <= 0) p.status = 'ready'; });
-        animals.forEach(a => { if(a.timer > 0) a.timer--; });
-        renderPlots(); renderAnimals();
-    }
-
-    function checkTask() {
-        if(user.task.current >= user.task.target) {
-            user.money += user.task.reward;
-            alert(`HOÀN THÀNH NHIỆM VỤ! Nhận ${user.task.reward}$`);
-            user.task.current = 0; user.task.target += 5; // Tăng độ khó
-            updateUI();
-        }
-    }
-
-    function checkLv() {
-        if(user.xp >= user.lv * 500) {
-            user.lv++; user.xp = 0; user.plots = Math.min(9, user.plots + 1);
-            alert("LÊN CẤP " + user.lv + "! Mở thêm đất.");
-        }
-    }
-
-    function updateUI() {
-        document.getElementById('lbl-money').innerText = user.money;
-        document.getElementById('lbl-lv').innerText = user.lv;
-        document.getElementById('task-proc').innerText = user.task.current;
-        document.getElementById('lbl-task').innerText = `Trồng ${user.task.target} cây Ngô`;
-    }
-
-    function closePanel() { document.getElementById('modal-layer').style.display = 'none'; }
-    function nav(m) { 
-        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-        event.currentTarget.classList.add('active');
-    }
-</script>
+    <script src="core.js"></script>
+    <script src="crops.js"></script>
+    <script src="machines.js"></script>
+    <script src="animals.js"></script>
 </body>
 </html>
