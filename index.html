@@ -3,6 +3,272 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ĐẾ CHẾ NÔNG TRẠI 2026</title>
+    <style>
+        :root { --primary: #1b5e20; --gold: #ffd700; --dirt: #5d4037; --bg: #c8e6c9; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; font-family: 'Arial', sans-serif; background: #81d4fa; overflow: hidden; }
+
+        /* --- MÀN HÌNH ĐĂNG NHẬP BẢO MẬT --- */
+        #auth-layer {
+            position: fixed; inset: 0; background: linear-gradient(135deg, #1b5e20, #000);
+            z-index: 10000; display: flex; align-items: center; justify-content: center; color: white;
+        }
+        .auth-card {
+            width: 350px; padding: 30px; background: rgba(255,255,255,0.1); border-radius: 30px;
+            backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.2); text-align: center;
+        }
+        .auth-input {
+            width: 100%; padding: 15px; margin: 10px 0; border-radius: 15px; border: 1px solid #4caf50;
+            background: rgba(0,0,0,0.5); color: white; font-size: 16px;
+        }
+        .auth-btn {
+            width: 100%; padding: 15px; background: var(--gold); color: #1b5e20;
+            border: none; border-radius: 15px; font-weight: 900; cursor: pointer; margin-top: 10px;
+        }
+
+        /* --- GIAO DIỆN GAME --- */
+        #main-app { max-width: 500px; margin: 0 auto; height: 100vh; background: var(--bg); position: relative; display: flex; flex-direction: column; }
+        
+        .top-bar { background: var(--primary); color: white; padding: 15px; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+        .currency { color: var(--gold); font-size: 20px; font-weight: 900; text-align: right; }
+        
+        #game-world { flex: 1; padding: 20px; overflow-y: auto; position: relative; }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        
+        .cell {
+            aspect-ratio: 1/1; background: var(--dirt); border: 4px solid #3e2723; border-radius: 20px;
+            position: relative; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            box-shadow: 0 6px 0 #2d1b18; transition: 0.1s;
+        }
+        .cell:active { transform: translateY(4px); box-shadow: 0 2px 0 #2d1b18; }
+        .cell.ready { animation: glow 0.8s infinite alternate; }
+        @keyframes glow { from { filter: brightness(1); } to { filter: brightness(1.3); } }
+
+        .progress-wire { width: 80%; height: 6px; background: rgba(0,0,0,0.3); border-radius: 3px; overflow: hidden; margin-top: 5px; }
+        .progress-fill { height: 100%; background: var(--gold); width: 0%; }
+
+        /* --- NAVBAR --- */
+        .navbar { display: flex; background: white; border-top: 4px solid var(--primary); height: 70px; }
+        .nav-btn { flex: 1; border: none; background: none; font-size: 12px; font-weight: bold; color: #555; cursor: pointer; }
+        .nav-btn span { display: block; font-size: 22px; }
+        .nav-btn.active { color: var(--primary); background: #e8f5e9; }
+
+        /* --- MODAL --- */
+        .modal {
+            position: absolute; inset: 0; background: rgba(0,0,0,0.8); z-index: 5000;
+            display: none; align-items: center; justify-content: center;
+        }
+        .panel { background: white; width: 90%; max-height: 80%; border-radius: 25px; padding: 25px; overflow-y: auto; }
+        .item-card {
+            display: flex; align-items: center; padding: 15px; border: 2px solid #eee;
+            border-radius: 15px; margin-bottom: 10px; gap: 15px;
+        }
+        .btn-buy { background: #fb8c00; color: white; border: none; padding: 10px 15px; border-radius: 12px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div id="auth-layer">
+    <div class="auth-card">
+        <h1 style="margin:0">FARM MASTER</h1>
+        <p style="color:var(--gold)">BẢO MẬT TÀI KHOẢN v10.0</p>
+        <input type="text" id="reg-user" class="auth-input" placeholder="Tên tài khoản...">
+        <input type="password" id="reg-pass" class="auth-input" placeholder="Mật khẩu bảo mật...">
+        <button class="auth-btn" onclick="startEngine()">ĐĂNG NHẬP / ĐĂNG KÝ</button>
+    </div>
+</div>
+
+<div id="main-app">
+    <div class="top-bar">
+        <div>👨‍🌾 <span id="u-name">Player</span> <br> <small>🌟 Level: <b id="u-lv">1</b></small></div>
+        <div class="currency">💰 <span id="u-money">500</span></div>
+    </div>
+
+    <div id="game-world">
+        <div id="hint-box" style="background:#fff; padding:10px; border-radius:12px; margin-bottom:15px; font-size:12px; border-left:5px solid var(--primary);">
+            <b>Gợi ý:</b> Nhấn vào ô đất để trồng Ngô. Lên cấp 2 để mở khóa Cà Chua!
+        </div>
+        <div class="grid" id="farm-grid"></div>
+    </div>
+
+    <div class="navbar">
+        <button class="nav-btn active" onclick="showWorld()"><span>🏡</span>Nhà</button>
+        <button class="nav-btn" onclick="openMenu('shop')"><span>🛒</span>Cửa hàng</button>
+        <button class="nav-btn" onclick="openMenu('rob')"><span>🧤</span>Đi trộm</button>
+        <button class="nav-btn" onclick="openMenu('bag')"><span>🎒</span>Túi đồ</button>
+    </div>
+
+    <div id="modal-layer" class="modal" onclick="if(event.target==this) closeMenu()">
+        <div class="panel" id="menu-content"></div>
+    </div>
+</div>
+
+<script>
+    // --- DATABASE FIX LỖI TRIỆT ĐỂ ---
+    const SEEDS = {
+        corn: { name: 'Ngô', icon: '🌽', cost: 20, time: 5, reward: 60, xp: 20, minLv: 1 },
+        tomato: { name: 'Cà Chua', icon: '🍅', cost: 50, time: 15, reward: 180, xp: 60, minLv: 2 },
+        carrot: { name: 'Cà Rốt', icon: '🥕', cost: 150, time: 35, reward: 500, xp: 150, minLv: 3 },
+        melon: { name: 'Dưa Hấu', icon: '🍉', cost: 500, time: 100, reward: 2000, xp: 500, minLv: 5 }
+    };
+
+    let user = {
+        name: "", money: 500, lv: 1, xp: 0, 
+        activeSeed: 'corn',
+        plots: 6,
+        inv: { corn: 0, tomato: 0, carrot: 0 }
+    };
+
+    let farmData = Array(9).fill(null).map(() => ({ status: 'empty', type: null, timer: 0 }));
+
+    // --- LOGIC VẬN HÀNH ---
+    function startEngine() {
+        const u = document.getElementById('reg-user').value;
+        const p = document.getElementById('reg-pass').value;
+        if(u.length < 2 || p.length < 2) return alert("Nhập tài khoản và mật khẩu!");
+        
+        user.name = u;
+        document.getElementById('u-name').innerText = u;
+        document.getElementById('auth-layer').style.display = 'none';
+        
+        renderGrid();
+        tick();
+        updateUI();
+    }
+
+    function renderGrid() {
+        const grid = document.getElementById('farm-grid');
+        grid.innerHTML = '';
+        farmData.forEach((p, i) => {
+            const div = document.createElement('div');
+            div.className = `cell ${i >= user.plots ? 'locked' : ''}`;
+            div.id = `c-${i}`;
+            div.onclick = () => handleCell(i);
+            grid.appendChild(div);
+            updateCellVisual(i);
+        });
+    }
+
+    function handleCell(i) {
+        if(i >= user.plots) return alert("Lên cấp để mở khóa thêm đất!");
+        let p = farmData[i];
+        let seed = SEEDS[user.activeSeed];
+
+        if(p.status === 'empty') {
+            // FIX LỖI CÀ CHUA TẠI ĐÂY
+            if(user.lv < seed.minLv) return alert(`Bạn cần đạt Cấp ${seed.minLv} để trồng ${seed.name}!`);
+            if(user.money < seed.cost) return alert("Không đủ tiền!");
+
+            user.money -= seed.cost;
+            p.status = 'growing';
+            p.type = user.activeSeed;
+            p.timer = seed.time;
+        } else if(p.status === 'ready') {
+            const crop = SEEDS[p.type];
+            user.money += crop.reward;
+            user.xp += crop.xp;
+            user.inv[p.type]++;
+            p.status = 'empty';
+            checkLv();
+        }
+        updateUI();
+        updateCellVisual(i);
+    }
+
+    function updateCellVisual(i) {
+        const el = document.getElementById(`c-${i}`);
+        let p = farmData[i];
+        if(i >= user.plots) { el.innerHTML = '🔒'; return; }
+
+        if(p.status === 'empty') {
+            el.innerHTML = '🕳️';
+            el.classList.remove('ready');
+        } else if(p.status === 'growing') {
+            const progress = ((SEEDS[p.type].time - p.timer) / SEEDS[p.type].time) * 100;
+            el.innerHTML = `🌱<div class="progress-wire"><div class="progress-fill" style="width:${progress}%"></div></div>`;
+        } else if(p.status === 'ready') {
+            el.innerHTML = `<b style="font-size:30px">${SEEDS[p.type].icon}</b><br><small style="color:white;font-weight:bold">THU!</small>`;
+            el.classList.add('ready');
+        }
+    }
+
+    function tick() {
+        setInterval(() => {
+            farmData.forEach((p, i) => {
+                if(p.status === 'growing') {
+                    p.timer--;
+                    if(p.timer <= 0) p.status = 'ready';
+                    updateCellVisual(i);
+                }
+            });
+        }, 1000);
+    }
+
+    function checkLv() {
+        const target = user.lv * 200;
+        if(user.xp >= target) {
+            user.lv++;
+            user.xp = 0;
+            user.plots = Math.min(9, user.plots + 1);
+            alert("🌟 LÊN CẤP " + user.lv + "! Bạn đã mở khóa vật phẩm mới trong Shop.");
+            renderGrid();
+        }
+    }
+
+    function updateUI() {
+        document.getElementById('u-money').innerText = user.money.toLocaleString();
+        document.getElementById('u-lv').innerText = user.lv;
+    }
+
+    // --- MENU HỆ THỐNG ---
+    function openMenu(type) {
+        const layer = document.getElementById('modal-layer');
+        const content = document.getElementById('menu-content');
+        layer.style.display = 'flex';
+        
+        if(type === 'shop') {
+            content.innerHTML = `<h2>🛒 Cửa hàng hạt giống</h2>` + 
+                Object.keys(SEEDS).map(k => `
+                    <div class="item-card" style="opacity: ${user.lv >= SEEDS[k].minLv ? 1 : 0.5}">
+                        <span style="font-size:35px">${SEEDS[k].icon}</span>
+                        <div style="flex:1">
+                            <b>${SEEDS[k].name}</b><br>
+                            <small>Giá: ${SEEDS[k].cost}$ | Cấp: ${SEEDS[k].minLv}</small>
+                        </div>
+                        <button class="btn-buy" onclick="buySeed('${k}')">${user.lv >= SEEDS[k].minLv ? 'CHỌN' : 'KHÓA'}</button>
+                    </div>
+                `).join('');
+        } else if(type === 'rob') {
+            content.innerHTML = `<h2>🧤 Đi trộm hàng xóm</h2>
+            <p>Bạn đang lẻn vào vườn của <b>Trùm Nông Dân</b>...</p>
+            <div class="item-card">
+                <span>🌽</span>
+                <div style="flex:1"><b>Ngô chín</b></div>
+                <button class="btn-buy" onclick="alert('Ăn trộm thành công!')">TRỘM</button>
+            </div>`;
+        } else if(type === 'bag') {
+            content.innerHTML = `<h2>🎒 Túi đồ cá nhân</h2>` + 
+                Object.keys(user.inv).map(k => `<p><b>${SEEDS[k].name}:</b> ${user.inv[k]}</p>`).join('');
+        }
+    }
+
+    function buySeed(k) {
+        if(user.lv < SEEDS[k].minLv) return alert("Chưa đủ cấp độ!");
+        user.activeSeed = k;
+        alert("Đã chọn giống: " + SEEDS[k].name);
+        closeMenu();
+    }
+
+    function closeMenu() { document.getElementById('modal-layer').style.display = 'none'; }
+    function showWorld() { closeMenu(); }
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TRÙM NÔNG TRẠI: ĐẾ CHẾ 2026</title>
     <style>
         :root {
