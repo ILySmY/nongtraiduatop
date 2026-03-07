@@ -13,11 +13,7 @@
             <div class="user-profile">
                 <div class="avatar" onclick="openMenu('profile')">👨‍🌾</div>
                 <div class="info">
-                    <span id="player-name">Nông dân Pro</span>
-                    <div class="lv-bar-container">
-                        <small>Cấp <b id="user-lv">1</b></small>
-                        <div class="lv-progress"><div id="lv-fill"></div></div>
-                    </div>
+                    <span id="player-name">Đang tải...</span>
                 </div>
             </div>
             
@@ -27,6 +23,14 @@
             </div>
         </header>
 
+        <div class="level-bar-container">
+            <small>Cấp <b id="user-lv">1</b></small>
+            <div class="lv-progress-full">
+                <div id="lv-fill-detail" style="width: 0%"></div>
+            </div>
+            <small id="lv-text">0/100 XP</small>
+        </div>
+
         <div class="quest-banner">
             <span class="quest-icon">🎯</span>
             <div class="quest-text">
@@ -35,21 +39,27 @@
             </div>
         </div>
 
+        <div class="sub-nav">
+            <button class="sub-item active" onclick="switchZone('crops', this)">🌱 Vườn</button>
+            <button class="sub-item" onclick="switchZone('animals', this)">🐾 Chuồng</button>
+            <button class="sub-item" onclick="switchZone('machines', this)">🏭 Nhà máy</button>
+        </div>
+
         <main id="game-viewport">
-            <section class="game-section">
-                <h2 class="section-label">🌾 CÁNH ĐỒNG SẢN XUẤT</h2>
+            <div id="zone-crops" class="zone-content active">
+                <h2 class="section-label">🌾 Cánh đồng sản xuất</h2>
                 <div class="grid-container" id="farm-grid"></div>
-            </section>
+            </div>
 
-            <section class="game-section">
-                <h2 class="section-label">🏭 KHU CÔNG NGHIỆP (MÁY CHẾ BIẾN)</h2>
-                <div class="industrial-zone" id="machine-list"></div>
-            </section>
-
-            <section class="game-section">
-                <h2 class="section-label">🐄 KHU CHĂN NUÔI GIA SÚC</h2>
+            <div id="zone-animals" class="zone-content">
+                <h2 class="section-label">🐄 Khu chăn nuôi gia súc</h2>
                 <div class="animal-zone" id="animal-list"></div>
-            </section>
+            </div>
+
+            <div id="zone-machines" class="zone-content">
+                <h2 class="section-label">🏭 Nhà máy chế biến</h2>
+                <div class="industrial-zone" id="machine-list"></div>
+            </div>
         </main>
 
         <nav class="bottom-nav">
@@ -89,5 +99,12 @@
     <script src="crops.js"></script>
     <script src="machines.js"></script>
     <script src="animals.js"></script>
+    
+    <script>
+        // Gọi hàm đăng nhập ngay khi trang được tải xong
+        window.onload = function() {
+            if (typeof showLogin === "function") showLogin();
+        };
+    </script>
 </body>
 </html>
