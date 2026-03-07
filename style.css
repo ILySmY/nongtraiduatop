@@ -1,5 +1,5 @@
 /* =======================================================================
-   FARM EMPIRE PRO 2026 - FULL OPTIMIZED STYLE
+   FARM EMPIRE PRO 2026 - ULTIMATE MOBILE CSS (FULL VERSION)
    ======================================================================= */
 
 :root {
@@ -9,10 +9,10 @@
     --gold: #ffc107;
     --sky: #81d4fa;
     --white: #ffffff;
-    --glass: rgba(255, 255, 255, 0.9);
+    --bg-light: #e8f5e9;
 }
 
-/* 1. CẤU HÌNH CHUNG */
+/* 1. RESET & CẤU HÌNH CHUNG */
 * { 
     box-sizing: border-box; 
     -webkit-tap-highlight-color: transparent; 
@@ -23,21 +23,21 @@
 body { 
     font-family: 'Quicksand', 'Segoe UI', sans-serif; 
     background: var(--sky);
-    overflow: hidden; /* Ngăn trình duyệt cuộn trang ngoài ý muốn */
+    overflow: hidden; 
 }
 
 #app {
     max-width: 500px;
     margin: 0 auto;
     height: 100vh;
-    background: #e8f5e9;
+    background: var(--bg-light);
     position: relative;
     display: flex;
     flex-direction: column;
     box-shadow: 0 0 20px rgba(0,0,0,0.2);
 }
 
-/* 2. HEADER NHỎ GỌN */
+/* 2. HEADER */
 .game-header {
     background: var(--p-green);
     color: white;
@@ -45,24 +45,50 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
     z-index: 10;
 }
+
+.avatar { font-size: 24px; cursor: pointer; }
+.info #player-name { font-weight: bold; font-size: 14px; }
 
 .coin-box {
     background: rgba(0,0,0,0.4);
     padding: 5px 12px;
     border-radius: 20px;
     border: 1.5px solid var(--gold);
-    font-weight: bold;
     color: var(--gold);
+    font-weight: bold;
     font-size: 14px;
-    display: flex;
-    align-items: center;
-    gap: 5px;
 }
 
-/* 3. NHIỆM VỤ (QUEST) */
+/* 3. THANH LEVEL CHI TIẾT (MỚI) */
+.level-bar-container {
+    background: white;
+    padding: 5px 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    border-bottom: 1px solid #ddd;
+}
+
+.lv-progress-full {
+    flex: 1;
+    height: 10px;
+    background: #eee;
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid #ccc;
+}
+
+#lv-fill-detail {
+    height: 100%;
+    background: linear-gradient(90deg, #ffc107, #ff9800);
+    transition: 0.5s;
+    width: 0%;
+}
+
+/* 4. NHIỆM VỤ & CHUYỂN KHU VỰC (SUB-NAV) */
 .quest-banner {
     background: #fff9c4;
     padding: 8px 12px;
@@ -71,55 +97,76 @@ body {
     align-items: center;
     gap: 10px;
     font-size: 12px;
-    color: #5d4037;
 }
 
-/* 4. KHU VỰC CHƠI GAME (VIEWPORT) */
+.sub-nav {
+    display: flex;
+    justify-content: space-around;
+    padding: 8px;
+    background: white;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.sub-item {
+    border: none;
+    background: #f1f8e9;
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--p-green);
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.sub-item.active {
+    background: var(--p-green);
+    color: white;
+}
+
+/* 5. KHU VỰC CHƠI (VIEWPORT) */
 #game-viewport {
     flex: 1;
     overflow-y: auto;
     padding: 10px;
-    padding-bottom: 90px; /* Chừa chỗ cho menu dưới */
+    padding-bottom: 90px;
 }
 
-/* Nhãn đề mục */
+.zone-content { display: none; }
+.zone-content.active { display: block; animation: fadeIn 0.3s; }
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
 .section-label {
     font-size: 11px;
-    background: var(--p-green);
-    color: white;
-    padding: 3px 10px;
-    border-radius: 10px;
-    margin: 15px 0 8px 0;
-    display: inline-block;
+    color: var(--p-green);
+    margin-bottom: 10px;
     text-transform: uppercase;
-    font-weight: bold;
+    font-weight: 700;
 }
 
-/* Ô đất nông trại */
+/* Lưới ô đất */
 .grid-container {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 10px;
-    margin-bottom: 20px;
 }
 
 .plot-unit {
     aspect-ratio: 1/1;
     background: var(--dirt);
     border: 3px solid #3e2723;
-    border-radius: 15px;
+    border-radius: 12px;
     box-shadow: 0 4px 0 #2d1b18;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    position: relative;
-    transition: transform 0.1s;
 }
 
-.plot-unit:active { transform: scale(0.95); }
-
-/* Khu công nghiệp & Vật nuôi dạng lưới */
+/* Khu nhà máy & Vật nuôi */
 .industrial-zone, .animal-zone {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -129,22 +176,18 @@ body {
 .unit-card {
     background: white;
     border-radius: 15px;
-    border: 2px solid #ddd;
-    padding: 10px;
+    border: 1px solid #ddd;
+    padding: 15px;
     text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
 }
 
-/* 5. HỆ THỐNG MENU (MODAL) TRƯỢT TỪ DƯỚI LÊN */
+/* 6. HỆ THỐNG MODAL (BOTTOM SHEET) */
 #modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.8);
+    background: rgba(0,0,0,0.85);
     display: flex;
-    align-items: flex-end; /* Đẩy menu xuống đáy */
+    align-items: flex-end;
     justify-content: center;
     z-index: 1000;
 }
@@ -157,7 +200,6 @@ body {
     border-radius: 25px 25px 0 0;
     padding: 20px;
     overflow-y: auto;
-    position: relative;
     animation: slideUp 0.3s ease-out;
 }
 
@@ -166,86 +208,78 @@ body {
     to { transform: translateY(0); }
 }
 
-.modal-hide { display: none !important; }
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    position: sticky;
+    top: 0;
+    background: white;
+    padding-bottom: 10px;
+}
 
-/* Item trong Shop - Dạng danh sách dọc */
+.close-btn {
+    border: none;
+    background: #ff5252;
+    color: white;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+/* Item trong shop */
 .shop-item {
     display: flex;
     align-items: center;
-    background: #f9f9f9;
     padding: 12px;
-    margin-bottom: 10px;
-    border-radius: 15px;
-    border: 1px solid #eee;
-    gap: 12px;
+    border-bottom: 1px solid #eee;
+    gap: 15px;
 }
 
-.shop-item span { font-size: 35px !important; }
-.shop-item b { font-size: 14px; color: #333; }
-.shop-item small { color: #777; font-size: 11px; }
+/* 7. ĐĂNG NHẬP (LOGIN) */
+.login-box { text-align: center; padding: 10px; }
+.login-input {
+    width: 100%;
+    padding: 12px;
+    margin: 15px 0;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    font-size: 16px;
+}
 
-/* 6. THANH ĐIỀU HƯỚNG DƯỚI (BOTTOM NAV) */
+/* 8. BOTTOM NAV */
 .bottom-nav {
     position: absolute;
     bottom: 0;
-    left: 0;
-    right: 0;
+    width: 100%;
     background: white;
     display: grid;
     grid-template-columns: repeat(6, 1fr);
     border-top: 3px solid var(--p-green);
-    padding: 8px 2px;
-    z-index: 100;
+    padding: 8px 0;
 }
 
 .nav-item {
     border: none;
     background: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    cursor: pointer;
+    text-align: center;
     color: #888;
 }
 
-.nav-item .icon { font-size: 20px; margin-bottom: 3px; }
-.nav-item small { font-size: 9px; font-weight: bold; }
 .nav-item.active { color: var(--p-green); }
+.nav-item .icon { font-size: 20px; display: block; }
+.nav-item small { font-size: 9px; font-weight: bold; }
 
-/* 7. NÚT BẤM & HIỆU ỨNG */
+/* Nút bấm chung */
 .btn-action {
     background: var(--p-green);
     color: white;
     border: none;
-    padding: 8px 15px;
-    border-radius: 12px;
+    padding: 10px;
+    border-radius: 10px;
     font-weight: bold;
-    font-size: 11px;
     cursor: pointer;
-    box-shadow: 0 3px 0 #1b5e20;
 }
 
-.btn-action:active {
-    transform: translateY(2px);
-    box-shadow: none;
-}
-
-/* Thanh tiến trình nhỏ */
-.lv-progress {
-    width: 100%;
-    height: 6px;
-    background: #eee;
-    border-radius: 3px;
-    overflow: hidden;
-    margin: 5px 0;
-}
-
-#lv-fill {
-    height: 100%;
-    background: var(--gold);
-    transition: 0.3s;
-}
-
-/* Thanh cuộn mỏng cho Menu */
-.modal-sheet::-webkit-scrollbar { width: 4px; }
-.modal-sheet::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
+.modal-hide { display: none !important; }
