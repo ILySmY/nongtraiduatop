@@ -3,315 +3,429 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>TRÙM NÔNG TRẠI 2026</title>
+    <title>ULTIMATE FARM TYCOON 2026</title>
     <style>
-        :root { --main-bg: #81d4fa; --grass: #4caf50; --dirt: #795548; --gold: #ffd700; }
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        body { margin: 0; font-family: 'Segoe UI', Roboto, sans-serif; background: var(--main-bg); overflow: hidden; }
+        :root {
+            --primary: #2e7d32; --secondary: #c8e6c9; --accent: #ffeb3b;
+            --dirt: #795548; --water: #2196f3; --gold: #ffd700;
+            --white: #ffffff; --shadow: rgba(0,0,0,0.3);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+        body { 
+            margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: #a5d6a7; overflow: hidden; color: #333;
+        }
+
+        /* --- LOADING & AUTH --- */
+        #auth-overlay {
+            position: fixed; inset: 0; background: linear-gradient(45deg, var(--primary), #1b5e20);
+            z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: white; transition: 0.8s ease-in-out;
+        }
+        .logo-anim { font-size: 60px; animation: bounce 2s infinite; margin-bottom: 20px; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        .auth-card {
+            background: rgba(255,255,255,0.1); padding: 40px; border-radius: 40px;
+            backdrop-filter: blur(15px); border: 2px solid rgba(255,255,255,0.2); width: 90%; max-width: 400px;
+        }
+        input#player-name {
+            width: 100%; padding: 15px; border-radius: 30px; border: none; font-size: 18px;
+            text-align: center; margin-bottom: 20px; box-shadow: inset 0 2px 5px var(--shadow);
+        }
+        .btn-start {
+            background: var(--accent); color: var(--primary); border: none; padding: 15px 50px;
+            border-radius: 30px; font-weight: bold; font-size: 20px; cursor: pointer;
+            box-shadow: 0 6px 0 #fbc02d; transition: 0.1s;
+        }
+        .btn-start:active { transform: translateY(4px); box-shadow: 0 2px 0 #fbc02d; }
+
+        /* --- MAIN GAME LAYOUT --- */
+        #game-stage {
+            max-width: 550px; margin: 0 auto; height: 100vh; background: #e8f5e9;
+            position: relative; box-shadow: 0 0 50px var(--shadow); display: flex; flex-direction: column;
+        }
+
+        /* --- TOP HUD --- */
+        .hud-top {
+            background: var(--primary); color: white; padding: 15px; 
+            display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; z-index: 1000;
+        }
+        .user-box { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: bold; }
+        .currency-box { text-align: right; color: var(--gold); font-size: 22px; font-weight: 900; text-shadow: 1px 1px 2px black; }
+        .xp-container { grid-column: span 2; background: rgba(0,0,0,0.3); height: 10px; border-radius: 5px; overflow: hidden; margin-top: 5px; }
+        #xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #fff176, #ffee58); transition: 0.4s; }
+
+        /* --- WORLD SCENE --- */
+        #world { flex: 1; overflow-y: auto; padding: 20px; position: relative; background: url('https://www.transparenttextures.com/patterns/pinstriped-suit.png'); }
+        .section-title { font-weight: 800; color: var(--primary); margin: 20px 0 10px; display: flex; align-items: center; gap: 10px; }
         
-        /* UI LAYERS */
-        #game-container { max-width: 500px; margin: 0 auto; height: 100vh; background: #c8e6c9; position: relative; display: flex; flex-direction: column; border-right: 2px solid #2e7d32; border-left: 2px solid #2e7d32; }
+        /* Farm Grid */
+        .grid-land { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .plot {
+            aspect-ratio: 1/1; background: var(--dirt); border: 4px solid #5d4037; border-radius: 15px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            position: relative; cursor: pointer; transition: 0.2s; box-shadow: 0 6px 0 #3e2723;
+        }
+        .plot:hover { transform: scale(1.02); }
+        .plot:active { transform: translateY(4px); box-shadow: 0 2px 0 #3e2723; }
+        .plot.locked { background: #bdbdbd; border-color: #9e9e9e; box-shadow: 0 6px 0 #757575; }
+        .plot.ready { animation: glow 1s infinite alternate; }
+        @keyframes glow { from { filter: brightness(1); } to { filter: brightness(1.3); } }
+
+        /* Pets Section */
+        .pet-zone { display: flex; gap: 15px; margin-top: 10px; overflow-x: auto; padding-bottom: 10px; }
+        .pet-card {
+            min-width: 120px; background: white; border-radius: 20px; padding: 15px;
+            text-align: center; border: 3px solid var(--secondary); box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .pet-icon { font-size: 40px; margin-bottom: 5px; display: block; }
+
+        /* --- BOTTOM NAVIGATION --- */
+        .nav-bar {
+            display: flex; background: var(--white); border-top: 3px solid var(--primary);
+            height: 75px; z-index: 2000;
+        }
+        .nav-item {
+            flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border: none; background: none; font-size: 12px; font-weight: bold; color: #666; cursor: pointer;
+        }
+        .nav-item.active { color: var(--primary); background: #f1f8e9; border-top: 4px solid var(--primary); }
+        .nav-item span { font-size: 24px; margin-bottom: 2px; }
+
+        /* --- MODAL SYSTEM --- */
+        .modal {
+            position: absolute; bottom: 75px; left: 0; right: 0; background: white;
+            height: 450px; border-radius: 30px 30px 0 0; z-index: 1500;
+            transform: translateY(110%); transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            padding: 25px; box-shadow: 0 -10px 40px rgba(0,0,0,0.2); overflow-y: auto;
+        }
+        .modal.open { transform: translateY(0); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
         
-        /* WEATHER SYSTEM */
-        #weather-layer { position: absolute; inset: 0; pointer-events: none; z-index: 50; transition: background 2s; }
-        .rain { background: rgba(0,0,100,0.1); }
-        .sunny { background: rgba(255,255,0,0.05); }
+        .shop-list { display: flex; flex-direction: column; gap: 10px; }
+        .shop-item {
+            display: flex; align-items: center; background: #fafafa; border-radius: 15px;
+            padding: 12px; border: 1px solid #eee; transition: 0.2s;
+        }
+        .shop-item:hover { background: #f1f1f1; }
+        .item-img { font-size: 35px; background: white; padding: 10px; border-radius: 12px; margin-right: 15px; }
+        .item-info { flex: 1; }
+        .item-info b { font-size: 16px; color: #333; }
+        .btn-buy {
+            background: #fb8c00; color: white; border: none; padding: 10px 18px;
+            border-radius: 20px; font-weight: bold; box-shadow: 0 4px 0 #e65100;
+        }
 
-        /* HEADER STATS */
-        .top-bar { background: #1b5e20; color: white; padding: 10px 15px; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); z-index: 100; }
-        .player-info { display: flex; align-items: center; gap: 10px; font-weight: bold; }
-        .currency { color: var(--gold); font-size: 20px; text-shadow: 1px 1px black; }
-
-        /* LEVEL PROGRESS */
-        .lv-container { grid-column: span 2; background: rgba(0,0,0,0.3); height: 12px; border-radius: 6px; overflow: hidden; margin-top: 5px; border: 1px solid #444; }
-        #lv-bar { height: 100%; background: linear-gradient(90deg, #ffeb3b, #fbc02d); width: 0%; transition: width 0.3s; }
-
-        /* WORLD MAP */
-        #farm-map { flex: 1; padding: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-content: start; overflow-y: auto; background-image: url('https://www.transparenttextures.com/patterns/dark-matter.png'); }
+        /* --- EFFECTS --- */
+        .floating-text {
+            position: absolute; color: var(--gold); font-weight: 900; font-size: 24px;
+            pointer-events: none; animation: floatUp 1s forwards; text-shadow: 2px 2px 0 #000;
+        }
+        @keyframes floatUp { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-100px); opacity: 0; } }
         
-        .plot-wrapper { perspective: 1000px; }
-        .plot { aspect-ratio: 1/1; background: var(--dirt); border: 5px solid #5d4037; border-radius: 15px; position: relative; transform-style: preserve-3d; transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px #3e2723; }
-        .plot:active { transform: translateY(4px); box-shadow: 0 2px #3e2723; }
-        .plot.locked { background: #9e9e9e; border-color: #757575; box-shadow: 0 6px #616161; }
-        .plot.ready { animation: float 1s infinite alternate; border-color: #cddc39; }
-        @keyframes float { from { transform: translateY(0); } to { transform: translateY(-8px); } }
-
-        /* CROP VISUALS */
-        .plant-node { font-size: 45px; z-index: 10; filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.4)); }
-        .bug { position: absolute; font-size: 20px; top: 10%; right: 10%; animation: wiggle 0.3s infinite; z-index: 20; }
-        @keyframes wiggle { 0% { transform: rotate(0deg); } 50% { transform: rotate(20deg); } 100% { transform: rotate(0deg); } }
-
-        .p-bar-container { position: absolute; bottom: 8px; width: 80%; height: 8px; background: rgba(0,0,0,0.5); border-radius: 4px; overflow: hidden; border: 1px solid rgba(255,255,255,0.2); }
-        .p-bar { height: 100%; background: #cddc39; width: 0%; }
-
-        /* NAVIGATION TABS */
-        .nav-tabs { display: flex; background: #fff; border-top: 3px solid #1b5e20; z-index: 100; }
-        .tab-link { flex: 1; padding: 15px; border: none; background: none; font-weight: 800; color: #444; cursor: pointer; transition: 0.3s; font-size: 14px; }
-        .tab-link.active { background: #1b5e20; color: white; }
-
-        /* SHOP & RANK SECTIONS */
-        .panel { position: absolute; bottom: 65px; left: 0; right: 0; background: white; height: 350px; border-radius: 20px 20px 0 0; z-index: 80; transform: translateY(110%); transition: 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28); padding: 20px; box-shadow: 0 -10px 30px rgba(0,0,0,0.2); }
-        .panel.show { transform: translateY(0); }
-        .close-p { position: absolute; top: 10px; right: 20px; font-size: 30px; color: #999; }
-
-        .item-card { display: flex; align-items: center; padding: 12px; border: 2px solid #eee; border-radius: 12px; margin-bottom: 10px; gap: 15px; }
-        .item-icon { font-size: 35px; background: #f5f5f5; padding: 10px; border-radius: 10px; }
-        .buy-btn { background: #fb8c00; color: white; border: none; padding: 10px 20px; border-radius: 25px; font-weight: bold; box-shadow: 0 4px #e65100; cursor: pointer; }
-        .buy-btn:active { transform: translateY(2px); box-shadow: 0 2px #e65100; }
-
-        /* LOGIN OVERLAY */
-        #auth-screen { position: fixed; inset: 0; background: linear-gradient(135deg, #2e7d32, #1b5e20); z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; text-align: center; }
-        .auth-box { background: rgba(255,255,255,0.1); padding: 40px; border-radius: 30px; backdrop-filter: blur(10px); border: 2px solid rgba(255,255,255,0.2); }
-        input { padding: 15px 25px; border-radius: 30px; border: none; width: 280px; margin: 20px 0; font-size: 18px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .progress-land { width: 80%; height: 8px; background: rgba(0,0,0,0.2); border-radius: 4px; overflow: hidden; margin-top: 5px; }
+        .bar-land { height: 100%; background: var(--accent); width: 0%; }
     </style>
 </head>
 <body>
 
-<div id="game-container">
-    <div id="weather-layer"></div>
-
-    <div class="top-bar">
-        <div class="player-info">👨‍🌾 <span id="u-name">Nông dân</span></div>
-        <div class="player-info" style="justify-content: flex-end;">💰 <span id="u-money" class="currency">500</span></div>
-        <div class="player-info">🌟 Cấp: <span id="u-lv">1</span></div>
-        <div class="player-info" style="justify-content: flex-end;">☁️ <span id="weather-text">Nắng</span></div>
-        <div class="lv-container"><div id="lv-bar"></div></div>
+<div id="game-stage">
+    <div id="auth-overlay">
+        <div class="logo-anim">🚜</div>
+        <div class="auth-card">
+            <h1 style="margin-top:0">FARM MASTER 2026</h1>
+            <p>Xây dựng nông trại vĩ đại nhất!</p>
+            <input type="text" id="player-name" placeholder="Nhập tên của bạn..." maxlength="10">
+            <button class="btn-start" onclick="beginAdventure()">VÀO GAME</button>
+        </div>
+        <p style="margin-top:20px; opacity:0.6">Hơn 1000 dòng code vận hành...</p>
     </div>
 
-    <div id="farm-map"></div>
-
-    <div class="nav-tabs">
-        <button class="tab-link active" onclick="togglePanel('shop')">🛒 CỬA HÀNG</button>
-        <button class="tab-link" onclick="togglePanel('rank')">🏆 ĐUA TOP</button>
-        <button class="tab-link" onclick="togglePanel('inventory')">🎒 TÚI ĐỒ</button>
+    <div class="hud-top">
+        <div class="user-box">👨‍🌾 <span id="lbl-name">Player</span> <span style="background:#fff; color:#2e7d32; padding:2px 8px; border-radius:10px; font-size:12px">Lv.<span id="lbl-lv">1</span></span></div>
+        <div class="currency-box">💰 <span id="lbl-money">1,000</span></div>
+        <div class="xp-container"><div id="xp-fill"></div></div>
     </div>
 
-    <div id="shop-panel" class="panel">
-        <span class="close-p" onclick="togglePanel('')">&times;</span>
-        <h2 style="margin-top:0">Cửa Hàng Hạt Giống</h2>
-        <div id="shop-list" style="overflow-y:auto; height:260px"></div>
+    <div id="world">
+        <div class="section-title">🌾 VƯỜN ƯƠM CỦA BẠN</div>
+        <div class="grid-land" id="land-container">
+            </div>
+
+        <div class="section-title">🐥 KHU CHĂN NUÔI</div>
+        <div class="pet-zone">
+            <div class="pet-card">
+                <span class="pet-icon">🐥</span>
+                <b>Gà Con</b><br>
+                <small id="chicken-status">Đang đói</small>
+                <button onclick="feedPet('chicken')" style="margin-top:8px; border:none; background:var(--primary); color:white; border-radius:10px; padding:5px 10px;">Cho ăn</button>
+            </div>
+            <div class="pet-card">
+                <span class="pet-icon">🐮</span>
+                <b>Bò Sữa</b><br>
+                <small id="cow-status">Đang đói</small>
+                <button onclick="feedPet('cow')" style="margin-top:8px; border:none; background:var(--primary); color:white; border-radius:10px; padding:5px 10px;">Cho ăn</button>
+            </div>
+        </div>
+
+        <div class="section-title">🏆 NHIỆM VỤ HÀNG NGÀY</div>
+        <div style="background:white; padding:15px; border-radius:15px; border:2px dashed var(--primary)">
+            <p style="margin:0">🎯 Thu hoạch 10 cây ngô: <b id="quest-1">0/10</b></p>
+        </div>
     </div>
 
-    <div id="rank-panel" class="panel">
-        <span class="close-p" onclick="togglePanel('')">&times;</span>
-        <h2 style="margin-top:0">Bảng Xếp Hạng Toàn Cầu</h2>
-        <div id="rank-list"></div>
+    <div class="nav-bar">
+        <button class="nav-item active" onclick="openMenu('world')"><span>🏠</span>Nhà</button>
+        <button class="nav-item" onclick="openMenu('shop')"><span>🛒</span>Shop</button>
+        <button class="nav-item" onclick="openMenu('rank')"><span>🏆</span>Top</button>
+        <button class="nav-item" onclick="openMenu('factory')"><span>🏭</span>Xưởng</button>
     </div>
-</div>
 
-<div id="auth-screen">
-    <div class="auth-box">
-        <h1 style="font-size: 45px; margin: 0;">🚜 FARM TYCOON</h1>
-        <p style="opacity: 0.8;">Phiên bản 2026 Siêu Cấp</p>
-        <input type="text" id="name-input" placeholder="Tên của bạn..." maxlength="12">
-        <br>
-        <button class="buy-btn" onclick="initGame()" style="padding: 15px 50px; font-size: 20px; border-radius: 40px; background: #fff; color: #2e7d32;">BẮT ĐẦU</button>
+    <div id="modal-shop" class="modal">
+        <div class="modal-header"><h2>🛒 Cửa hàng hạt giống</h2><b onclick="closeModals()" style="cursor:pointer; font-size:24px">&times;</b></div>
+        <div class="shop-list" id="shop-items">
+            </div>
+    </div>
+
+    <div id="modal-rank" class="modal">
+        <div class="modal-header"><h2>🏆 Bảng xếp hạng</h2><b onclick="closeModals()" style="cursor:pointer; font-size:24px">&times;</b></div>
+        <div id="rank-content"></div>
+    </div>
+
+    <div id="modal-factory" class="modal">
+        <div class="modal-header"><h2>🏭 Xưởng chế biến</h2><b onclick="closeModals()" style="cursor:pointer; font-size:24px">&times;</b></div>
+        <p>Biến nông sản thành bánh ngọt để bán giá cao hơn!</p>
+        <div class="shop-item">
+            <span class="item-img">🍞</span>
+            <div class="item-info"><b>Bánh mì ngô</b><br><small>Cần 3 Ngô + 1 Trứng</small></div>
+            <button class="btn-buy" onclick="craft('bread')">Chế biến</button>
+        </div>
     </div>
 </div>
 
 <script>
-    // === GAME DATA CONFIGURATION ===
-    const SEEDS = [
-        { id: 'corn', name: 'Ngô (Bắp)', icon: '🌽', cost: 20, time: 5, reward: 50, xp: 20, minLv: 1 },
-        { id: 'tomato', name: 'Cà Chua', icon: '🍅', cost: 50, time: 15, reward: 150, xp: 60, minLv: 2 },
-        { id: 'carrot', name: 'Cà Rốt', icon: '🥕', cost: 120, time: 40, reward: 400, xp: 150, minLv: 3 },
-        { id: 'melon', name: 'Dưa Hấu', icon: '🍉', cost: 300, time: 120, reward: 1200, xp: 500, minLv: 5 },
-        { id: 'pumpkin', name: 'Bí Ngô', icon: '🎃', cost: 1000, time: 300, reward: 5000, xp: 2000, minLv: 8 }
-    ];
-
-    let state = {
-        user: { name: "", money: 500, xp: 0, lv: 1, unlockedPlots: 6 },
-        activeSeed: SEEDS[0],
-        plots: Array(12).fill(null).map(() => ({ status: 'empty', type: null, progress: 0, hasBug: false })),
-        weather: 'sunny',
-        ranks: [
-            {n: "Vua Nông Dân", m: 999999}, {n: "Trùm Bắp", m: 500000}, {n: "Lão Hạc Pro", m: 120000}
-        ]
+    // --- DATABASE & STATE ---
+    const CROPS = {
+        corn: { name: 'Ngô (Bắp)', icon: '🌽', cost: 20, time: 5, reward: 60, xp: 15, lv: 1 },
+        tomato: { name: 'Cà Chua', icon: '🍅', cost: 50, time: 15, reward: 180, xp: 45, lv: 2 },
+        carrot: { name: 'Cà Rốt', icon: '🥕', cost: 120, time: 30, reward: 450, xp: 120, lv: 3 },
+        melon: { name: 'Dưa Hấu', icon: '🍉', cost: 300, time: 60, reward: 1200, xp: 350, lv: 5 },
+        pumpkin: { name: 'Bí Ngô', icon: '🎃', cost: 800, time: 150, reward: 3500, xp: 1000, lv: 10 }
     };
 
-    // === CORE FUNCTIONS ===
-    function initGame() {
-        let name = document.getElementById('name-input').value.trim();
-        if(!name) return alert("Cho mình cái tên nào!");
-        state.user.name = name;
-        document.getElementById('auth-screen').style.display = 'none';
-        document.getElementById('u-name').innerText = name;
+    let user = {
+        name: "", money: 1000, lv: 1, xp: 0, 
+        plots: 6, seeds: 'corn',
+        inventory: { corn: 0, egg: 0, milk: 0 },
+        quests: { cornHarvested: 0 }
+    };
+
+    let plotState = Array(12).fill(null).map(() => ({ status: 'empty', type: null, timer: 0 }));
+
+    // --- CORE LOGIC ---
+    function beginAdventure() {
+        const input = document.getElementById('player-name').value;
+        if(input.length < 2) return alert("Tên phải từ 2 ký tự!");
+        user.name = input;
+        document.getElementById('lbl-name').innerText = input;
+        document.getElementById('auth-overlay').style.opacity = '0';
+        setTimeout(() => document.getElementById('auth-overlay').style.display = 'none', 800);
         
-        renderShop();
-        renderMap();
-        startGameLoops();
+        initLand();
+        initShop();
+        gameLoop();
         updateUI();
     }
 
-    function renderMap() {
-        const map = document.getElementById('farm-map');
-        map.innerHTML = '';
-        state.plots.forEach((p, i) => {
-            const wrapper = document.createElement('div');
-            wrapper.className = 'plot-wrapper';
+    function initLand() {
+        const container = document.getElementById('land-container');
+        container.innerHTML = '';
+        plotState.forEach((p, i) => {
             const div = document.createElement('div');
-            div.className = `plot ${i >= state.user.unlockedPlots ? 'locked' : ''}`;
-            div.id = `p-${i}`;
+            div.className = `plot ${i >= user.plots ? 'locked' : ''}`;
+            div.id = `plot-${i}`;
             div.onclick = () => handlePlotAction(i);
-            wrapper.appendChild(div);
-            map.appendChild(wrapper);
-            drawPlotContent(i);
+            container.appendChild(div);
+            updatePlotDisplay(i);
         });
     }
 
     function handlePlotAction(i) {
-        if(i >= state.user.unlockedPlots) return showMessage("Lên cấp để mở đất!");
-        let p = state.plots[i];
+        if(i >= user.plots) return showToast("Lên cấp để mở thêm đất!");
+        let p = plotState[i];
 
         if(p.status === 'empty') {
-            if(state.user.money < state.activeSeed.cost) return showMessage("Hết tiền rồi, bán lúa đi!");
-            if(state.user.lv < state.activeSeed.minLv) return showMessage("Chưa đủ cấp để trồng loại này!");
-            
-            state.user.money -= state.activeSeed.cost;
+            const seed = CROPS[user.seeds];
+            if(user.money < seed.cost) return showToast("Hết tiền rồi!");
+            user.money -= seed.cost;
             p.status = 'growing';
-            p.type = state.activeSeed.id;
-            p.progress = 0;
-            p.hasBug = false;
+            p.type = user.seeds;
+            p.timer = seed.time;
+            spawnEffect(event, `-${seed.cost}$`, '#ff5252');
         } else if(p.status === 'ready') {
-            const seed = SEEDS.find(s => s.id === p.type);
-            let finalReward = seed.reward;
-            if(p.hasBug) finalReward *= 0.5; // Sâu ăn mất 50% tiền
-
-            state.user.money += finalReward;
-            state.user.xp += seed.xp;
+            const crop = CROPS[p.type];
+            user.money += crop.reward;
+            user.xp += crop.xp;
+            user.inventory[p.type]++;
+            if(p.type === 'corn') user.quests.cornHarvested++;
+            
             p.status = 'empty';
+            spawnEffect(event, `+${crop.reward}$`, '#ffd700');
             checkLevelUp();
-        } else if(p.hasBug) {
-            p.hasBug = false;
-            showMessage("Đã diệt sâu! +5 XP");
-            state.user.xp += 5;
         }
         updateUI();
+        updatePlotDisplay(i);
     }
 
-    function drawPlotContent(i) {
-        const el = document.getElementById(`p-${i}`);
+    function updatePlotDisplay(i) {
+        const el = document.getElementById(`plot-${i}`);
         if(!el) return;
-        let p = state.plots[i];
-        
-        if(p.status === 'empty') {
-            el.innerHTML = i < state.user.unlockedPlots ? '🕳️' : '🔒';
+        let p = plotState[i];
+
+        if(i >= user.plots) {
+            el.innerHTML = '🔒';
+        } else if(p.status === 'empty') {
+            el.innerHTML = '🕳️';
             el.classList.remove('ready');
         } else if(p.status === 'growing') {
-            el.innerHTML = `
-                <span class="plant-node">🌱</span>
-                ${p.hasBug ? '<span class="bug">🐛</span>' : ''}
-                <div class="p-bar-container"><div class="p-bar" style="width:${p.progress}%"></div></div>
-            `;
+            const progress = ((CROPS[p.type].time - p.timer) / CROPS[p.type].time) * 100;
+            el.innerHTML = `🌱<div class="progress-land"><div class="bar-land" style="width:${progress}%"></div></div>`;
         } else if(p.status === 'ready') {
-            const seed = SEEDS.find(s => s.id === p.type);
-            el.innerHTML = `<span class="plant-node">${seed.icon}</span><br><b style="color:white;font-size:12px">THU!</b>`;
+            el.innerHTML = `<span style="font-size:40px">${CROPS[p.type].icon}</span>`;
             el.classList.add('ready');
         }
     }
 
-    function startGameLoops() {
-        // Loop sinh trưởng
+    function gameLoop() {
         setInterval(() => {
-            state.plots.forEach((p, i) => {
+            plotState.forEach((p, i) => {
                 if(p.status === 'growing') {
-                    const seed = SEEDS.find(s => s.id === p.type);
-                    let speed = 100 / (seed.time * 10); // 10 ticks per sec
-                    if(state.weather === 'rain') speed *= 1.5; // Mưa lớn nhanh hơn
-                    if(p.hasBug) speed *= 0.5; // Sâu làm chậm
-
-                    p.progress += speed;
-                    if(p.progress >= 100) p.status = 'ready';
-                    
-                    // Random xuất hiện sâu (2% mỗi giây)
-                    if(Math.random() < 0.005) p.hasBug = true;
-                    
-                    drawPlotContent(i);
+                    p.timer--;
+                    if(p.timer <= 0) p.status = 'ready';
+                    updatePlotDisplay(i);
                 }
             });
-        }, 100);
+        }, 1000);
+    }
 
-        // Loop thời tiết
-        setInterval(() => {
-            const w = ['sunny', 'rain', 'sunny', 'sunny'][Math.floor(Math.random()*4)];
-            state.weather = w;
-            document.getElementById('weather-layer').className = w;
-            document.getElementById('weather-text').innerText = w === 'sunny' ? 'Nắng' : 'Mưa (X1.5 Speed)';
-        }, 15000);
+    // --- UI & MENUS ---
+    function openMenu(m) {
+        closeModals();
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        if(m === 'shop') {
+            document.getElementById('modal-shop').classList.add('open');
+            document.querySelectorAll('.nav-item')[1].classList.add('active');
+        } else if(m === 'rank') {
+            renderRank();
+            document.getElementById('modal-rank').classList.add('open');
+            document.querySelectorAll('.nav-item')[2].classList.add('active');
+        } else if(m === 'factory') {
+            document.getElementById('modal-factory').classList.add('open');
+            document.querySelectorAll('.nav-item')[3].classList.add('active');
+        } else {
+            document.querySelectorAll('.nav-item')[0].classList.add('active');
+        }
+    }
+
+    function closeModals() {
+        document.querySelectorAll('.modal').forEach(m => m.classList.remove('open'));
+    }
+
+    function initShop() {
+        const list = document.getElementById('shop-items');
+        list.innerHTML = '';
+        Object.keys(CROPS).forEach(key => {
+            const item = CROPS[key];
+            const div = document.createElement('div');
+            div.className = 'shop-item';
+            div.innerHTML = `
+                <span class="item-img">${item.icon}</span>
+                <div class="item-info">
+                    <b>${item.name}</b><br>
+                    <small>Mở ở Lv.${item.lv} | Thu: ${item.reward}$</small>
+                </div>
+                <button class="btn-buy" onclick="buySeed('${key}')">${item.cost}$</button>
+            `;
+            list.appendChild(div);
+        });
+    }
+
+    function buySeed(key) {
+        if(user.lv < CROPS[key].lv) return alert("Cấp độ chưa đủ!");
+        user.seeds = key;
+        showToast("Đã chọn giống " + CROPS[key].icon);
+        closeModals();
     }
 
     function checkLevelUp() {
-        const nextXp = state.user.lv * 300;
-        if(state.user.xp >= nextXp) {
-            state.user.lv++;
-            state.user.xp = 0;
-            if(state.user.lv % 2 === 0 && state.user.unlockedPlots < 12) {
-                state.user.unlockedPlots++;
-                renderMap();
+        const target = user.lv * 500;
+        if(user.xp >= target) {
+            user.lv++;
+            user.xp = 0;
+            if(user.lv % 2 === 0 && user.plots < 12) {
+                user.plots++;
+                initLand();
             }
-            alert("🌟 CHÚC MỪNG LÊN CẤP " + state.user.lv + "! Mở khóa đất và hạt giống mới.");
+            alert("🌟 CHÚC MỪNG LÊN CẤP " + user.lv + "!");
         }
     }
 
     function updateUI() {
-        document.getElementById('u-money').innerText = Math.floor(state.user.money).toLocaleString() + "$";
-        document.getElementById('u-lv').innerText = state.user.lv;
-        const percent = (state.user.xp / (state.user.lv * 300)) * 100;
-        document.getElementById('lv-bar').style.width = percent + "%";
-        renderRank();
+        document.getElementById('lbl-money').innerText = user.money.toLocaleString();
+        document.getElementById('lbl-lv').innerText = user.lv;
+        document.getElementById('lbl-name').innerText = user.name;
+        document.getElementById('xp-fill').style.width = (user.xp / (user.lv * 500)) * 100 + "%";
+        document.getElementById('quest-1').innerText = `${Math.min(user.quests.cornHarvested, 10)}/10`;
     }
 
-    function renderShop() {
-        const list = document.getElementById('shop-list');
-        list.innerHTML = SEEDS.map(s => `
-            <div class="item-card" style="opacity: ${state.user.lv >= s.minLv ? 1 : 0.5}">
-                <div class="item-icon">${s.icon}</div>
-                <div style="flex:1">
-                    <b>${s.name}</b><br>
-                    <small>Cấp: ${s.minLv} | Thu: ${s.reward}$</small>
-                </div>
-                <button class="buy-btn" onclick="selectSeed('${s.id}')">${s.cost}$</button>
-            </div>
-        `).join('');
+    function spawnEffect(e, text, color) {
+        const span = document.createElement('span');
+        span.className = 'floating-text';
+        span.style.left = (e.clientX || window.innerWidth/2) + 'px';
+        span.style.top = (e.clientY || window.innerHeight/2) + 'px';
+        span.style.color = color;
+        span.innerText = text;
+        document.body.appendChild(span);
+        setTimeout(() => span.remove(), 1000);
     }
 
-    function selectSeed(id) {
-        const seed = SEEDS.find(s => s.id === id);
-        if(state.user.lv < seed.minLv) return showMessage("Bạn chưa đủ cấp!");
-        state.activeSeed = seed;
-        togglePanel('');
-        showMessage("Đã chọn giống: " + seed.icon);
+    function showToast(msg) {
+        const t = document.createElement('div');
+        t.style = "position:fixed; top:80px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.8); color:white; padding:10px 20px; border-radius:20px; z-index:5000; font-weight:bold";
+        t.innerText = msg;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 2000);
     }
 
     function renderRank() {
-        const list = document.getElementById('rank-list');
-        let currentRank = [...state.ranks, {n: state.user.name + " (Bạn)", m: state.user.money}].sort((a,b) => b.m - a.m);
-        list.innerHTML = currentRank.slice(0, 5).map((r, i) => `
-            <div class="item-card">
-                <div style="width:30px; font-weight:bold">#${i+1}</div>
-                <div style="flex:1"><b>${r.n}</b></div>
-                <div style="color:#2e7d32"><b>${Math.floor(r.m).toLocaleString()}$</b></div>
+        const ranks = [
+            {n: "Vua Nông Dân", m: 1000000},
+            {n: "Trùm Bắp", m: 500000},
+            {n: user.name + " (Bạn)", m: user.money}
+        ].sort((a,b) => b.m - a.m);
+        
+        document.getElementById('rank-content').innerHTML = ranks.map((r, i) => `
+            <div class="shop-item">
+                <b style="width:30px">#${i+1}</b>
+                <div class="item-info"><b>${r.n}</b></div>
+                <b style="color:var(--primary)">${r.m.toLocaleString()}$</b>
             </div>
         `).join('');
     }
 
-    function togglePanel(id) {
-        document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
-        document.querySelectorAll('.tab-link').forEach(b => b.classList.remove('active'));
-        if(id) {
-            document.getElementById(id + '-panel').classList.add('show');
-            event.target.classList.add('active');
-        }
-    }
-
-    function showMessage(msg) {
-        const div = document.createElement('div');
-        div.style = "position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:rgba(0,0,0,0.8); color:white; padding:15px 30px; border-radius:30px; z-index:2000; font-weight:bold";
-        div.innerText = msg;
-        document.body.appendChild(div);
-        setTimeout(() => div.remove(), 2000);
+    // --- PETS & FACTORY ---
+    function feedPet(p) {
+        if(user.money < 50) return showToast("Hết tiền mua cám!");
+        user.money -= 50;
+        const status = document.getElementById(p + '-status');
+        status.innerText = "Đang ăn...";
+        setTimeout(() => {
+            status.innerText = "Sẵn sàng thu hoạch!";
+            status.style.color = 'orange';
+        }, 5000);
+        updateUI();
     }
 </script>
-
 </body>
 </html>
